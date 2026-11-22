@@ -183,22 +183,45 @@ class Deployment
     $this->headline('Cleaning up');
     $this->echo("Keep: $this->keep");
     $this->echo("Found:");
-    $releases = array_reverse(glob($this->targetPath() . "/release-*"));
+
+    // Sort by mtime (newest first). Release folder names are timestamps, but CI
+    // formats differ across projects/eras (e.g. release-20261122… vs
+    // release-2026-11-22--…). Lexical sort can then delete the live release.
+    // Never delete/rename whatever "current" points to (incl. …/processwire).
+    $releases = glob($this->targetPath() . "/release-*") ?: [];
+    usort($releases, fn($a, $b) => filemtime($b) <=> filemtime($a));
+
     $keep = $this->keep;
     $first = true;
+    $currentTarget = realpath($this->targetPath() . "/current") ?: null;
+
     foreach ($releases as $r) {
       $keep--;
-      if ($keep < 0) {
+      $isCurrent = $this->isCurrentRelease($r, $currentTarget);
+      if ($keep < 0 && !$isCurrent) {
         $this->echo("  Deleting $r");
         $this->exec("rm -rf $r");
-      } else {
-        $this->echo("  Keeping $r");
-        // rename old folders to flush apache symlink cache
-        if (!$first) $this->exec("mv $r $r-");
+        continue;
       }
+      $this->echo($isCurrent && $keep < 0 ? "  Keeping $r (current)" : "  Keeping $r");
+      // rename old folders to flush apache symlink cache
+      if (!$first && !$isCurrent) $this->exec("mv $r $r-");
       $first = false;
     }
     $this->ok('Done');
+  }
+
+  /**
+   * True if $releasePath is the active release (current → release, or
+   * current → release/subdir via currentPointsTo).
+   */
+  private function isCurrentRelease(string $releasePath, ?string $currentTarget): bool
+  {
+    if (!$currentTarget) return false;
+    $releaseReal = realpath($releasePath);
+    if (!$releaseReal) return false;
+    return $currentTarget === $releaseReal
+      || str_starts_with($currentTarget, $releaseReal . '/');
   }
 
   private function runDelete()
