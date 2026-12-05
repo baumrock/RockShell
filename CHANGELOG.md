@@ -1,3 +1,10 @@
+## [3.10.1](https://github.com/baumrock/RockShell/compare/v3.10.0...v3.10.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* bump symfony packages for CVE-2026-121971 ([256d712](https://github.com/baumrock/RockShell/commit/256d7129114e2b20314aec458fbe08ea61a3f536))
+
 ## [3.10.0](https://github.com/baumrock/RockShell/compare/v3.9.0...v3.10.0) (2026-05-28)
 
 
@@ -41,16 +48,4 @@
 ### Features
 
 * add traits for command handling and user interaction ([5ea34af](https://github.com/baumrock/RockShell/commit/5ea34af513ea74243deaf61ca70fa2eecb177a78))
-
-## [3.6.0](https://github.com/baumrock/RockShell/compare/v3.5.3...v3.6.0) (2025-06-01)
-
-
-### Features
-
-* add URL normalization and cleaning for httpHosts array ([8be38af](https://github.com/baumrock/RockShell/commit/8be38afbb91b160997962dab9f733c9d57699ffd))
-
-
-### Bug Fixes
-
-* remove try/catch to make development easier ([1723a8f](https://github.com/baumrock/RockShell/commit/1723a8fc09e91c3f9cd6cf801ed4daaa48182598))
 
