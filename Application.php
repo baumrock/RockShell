@@ -38,6 +38,10 @@ class Application extends ConsoleApplication
     $this->rootPath = $this->normalizeSeparators(dirname(__DIR__)) . "/";
 
     $path = getenv('DDEV_DOCROOT') ?: getenv('ROCKSHELL_DOCROOT');
+    // Monorepo: ProcessWire lives in processwire/, not at the git root.
+    if (!$path && is_file($this->rootPath . 'processwire/index.php')) {
+      $path = 'processwire';
+    }
     $this->wireRoot = rtrim($this->rootPath . $path, "/") . "/";
 
     // if folder wireRoot/public/wire exists we use the /public folder as docroot
